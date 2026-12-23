@@ -1,0 +1,17 @@
+{
+  "name": "대구 도착 알림",
+  "short_name": "도착 알림",
+  "lang": "ko",
+  "description": "대구 버스와 지하철 도착 알림, 길찾기",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f9ff",
+  "theme_color": "#1d5fd6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-full-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

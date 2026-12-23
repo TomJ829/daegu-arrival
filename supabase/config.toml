@@ -1,0 +1,11 @@
+project_id = "daegu-transit"
+
+# 모두 코드에서 직접 확인한다. chat과 pick은 로그인 토큰, alerts는 예약 작업의 비밀 값.
+[functions.chat]
+verify_jwt = false
+
+[functions.pick]
+verify_jwt = false
+
+[functions.alerts]
+verify_jwt = false

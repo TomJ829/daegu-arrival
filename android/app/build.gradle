@@ -1,0 +1,27 @@
+// 웹 주소를 주소창 없이 여는 안드로이드 앱(Trusted Web Activity). 화면은 모두 웹에서 오므로 web을 올리면 앱도 바뀐다.
+plugins { id "com.android.application" version "8.7.3" }
+
+def site = "daeguarrival.vercel.app"
+
+android {
+    namespace "app.vercel.daeguarrival"
+    compileSdk 35
+    defaultConfig {
+        applicationId "app.vercel.daeguarrival"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        manifestPlaceholders = [site: site]
+        resValue "string", "asset_statements", "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${site}\\\" } }]"
+    }
+    signingConfigs { release {
+        storeFile file(System.getenv("APK_KEY_FILE") ?: "none")
+        storePassword System.getenv("APK_KEY_PASSWORD")
+        keyAlias "app"
+        keyPassword System.getenv("APK_KEY_PASSWORD")
+    } }
+    buildTypes { release { minifyEnabled true; shrinkResources true; signingConfig signingConfigs.release; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt") } }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }

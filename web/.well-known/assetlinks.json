@@ -1,0 +1,1 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app", "package_name": "app.vercel.daeguarrival", "sha256_cert_fingerprints": ["E1:EA:20:A0:A6:19:F6:95:E4:29:2A:37:44:5D:37:56:10:AB:BC:40:A0:03:28:DB:88:BB:8C:4D:73:82:F0:95"] } }]

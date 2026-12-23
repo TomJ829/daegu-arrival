@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대구 도착 알림 — 지하철 열차 선택 (라이트)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'line1-brand': '#D93F5C',
+        'line2-brand': '#00A67C',
+        'line3-brand': '#F2A900',
+        'light-primary': '#0047AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D5FD6',
+        'light-on-primary-container': '#DDE4FF',
+        'light-secondary': '#006C4F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#77F6C7',
+        'light-on-secondary-container': '#007153',
+        'light-tertiary': '#6A4800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#895E00',
+        'light-on-tertiary-container': '#FFE1B6',
+        'light-error': '#B42243',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDADC',
+        'light-on-error-container': '#91002E',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424654',
+        'light-outline': '#737785',
+        'light-outline-variant': '#C3C6D6',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B1C5FF',
+        'light-line1': '#B42243',
+        'light-on-line1': '#FFFFFF',
+        'light-line1-container': '#FFDADC',
+        'light-on-line1-container': '#40000F',
+        'light-line2': '#006C4F',
+        'light-on-line2': '#FFFFFF',
+        'light-line2-container': '#7AF9C9',
+        'light-on-line2-container': '#002116',
+        'light-line3': '#7F5700',
+        'light-on-line3': '#FFFFFF',
+        'light-line3-container': '#FFDEAD',
+        'light-on-line3-container': '#281900',
+        'dark-primary': '#B1C5FF',
+        'dark-on-primary': '#002C72',
+        'dark-primary-container': '#1D5FD6',
+        'dark-on-primary-container': '#DDE4FF',
+        'dark-secondary': '#5BDCAE',
+        'dark-on-secondary': '#003828',
+        'dark-secondary-container': '#05A77D',
+        'dark-on-secondary-container': '#003324',
+        'dark-tertiary': '#FFBA3B',
+        'dark-on-tertiary': '#432C00',
+        'dark-tertiary-container': '#895E00',
+        'dark-on-tertiary-container': '#FFE1B6',
+        'dark-error': '#FFB2B9',
+        'dark-on-error': '#67001E',
+        'dark-error-container': '#91002E',
+        'dark-on-error-container': '#FFDADC',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#424654',
+        'dark-on-surface-variant': '#C3C6D6',
+        'dark-outline': '#8D909F',
+        'dark-outline-variant': '#424654',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#0957CE',
+        'dark-line1': '#FFB2B9',
+        'dark-on-line1': '#67001E',
+        'dark-line1-container': '#91002E',
+        'dark-on-line1-container': '#FFDADC',
+        'dark-line2': '#5BDCAE',
+        'dark-on-line2': '#003828',
+        'dark-line2-container': '#00513B',
+        'dark-on-line2-container': '#7AF9C9',
+        'dark-line3': '#FFBA3B',
+        'dark-on-line3': '#432C00',
+        'dark-line3-container': '#604100',
+        'dark-on-line3-container': '#FFDEAD',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'title': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'body': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'label': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface-dim text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-light-surface-dim relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background Header Hint -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between pointer-events-none">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-light-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-light-on-primary-container text-xl" aria-hidden="true">subway</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">대구 도착 알림</span>
+      </div>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">로그아웃</span>
+    </header>
+
+    <!-- Bottom Sheet Modal -->
+    <main class="flex-1 flex flex-col bg-light-surface rounded-t-xl border-t border-light-outline-variant">
+
+      <!-- Sheet Header -->
+      <div class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant">
+        <button id="btn-back" type="button" class="inline-flex items-center gap-gutter-xs min-h-11 px-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">뒤로</span>
+        </button>
+
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface text-center">반월당역 하양 방면</h1>
+
+        <button id="btn-close-sheet" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:opacity-90 transition-opacity duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Content Body -->
+      <div class="px-page-margin pt-gutter-xl pb-section flex flex-col gap-gutter-md">
+
+        <!-- Schedule Notice -->
+        <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-light-line1 text-light-on-line1 font-label text-label-sm" data-design-text-token="label-sm">1호선</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">시간표 기준이라 지연은 반영되지 않습니다.</p>
+          </div>
+        </div>
+
+        <!-- Train 1: 7분 뒤 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-primary tabular-nums">7분 뒤</span>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">15:12 도착 · 하양행</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">예상 위치: 안지랑역과 현충로역 사이쯤</p>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-11 px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">알림 받기</span>
+          </button>
+        </article>
+
+        <!-- Train 2: 15분 뒤 (중간까지만 가요) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface tabular-nums">15분 뒤</span>
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">15:20 도착 · 안심행</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm rounded-full bg-light-tertiary-container text-light-on-tertiary-container">중간까지만 가요</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">예상 위치: 상인역과 월촌역 사이쯤</p>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-11 px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">알림 받기</span>
+          </button>
+        </article>
+
+        <!-- Train 3: 23분 뒤 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface tabular-nums">23분 뒤</span>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">15:28 도착 · 하양행</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">예상 위치: 화원역과 대곡역 사이쯤</p>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-11 px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">알림 받기</span>
+          </button>
+        </article>
+
+        <!-- Train 4: 31분 뒤 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface tabular-nums">31분 뒤</span>
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">15:36 도착 · 안심행</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm rounded-full bg-light-tertiary-container text-light-on-tertiary-container">중간까지만 가요</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">예상 위치: 아직 출발 전</p>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-11 px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">알림 받기</span>
+          </button>
+        </article>
+
+      </div>
+
+    </main>
+
+  </div>
+
+
+</body></html>

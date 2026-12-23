@@ -1,0 +1,18 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.db
+bus_api_samples/
+supabase/.temp/
+supabase/.branches/
+
+# 앱 서명 키
+android/signing/
+
+# 앱을 만들 때 생기는 파일
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

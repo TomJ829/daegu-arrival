@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">도착 알림</string>
+    <color name="bar">#ffffff</color>
+    <color name="brand">#1d5fd6</color>
+    <style name="App" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>

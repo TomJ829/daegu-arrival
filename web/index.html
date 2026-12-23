@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>대구 도착 알림</title>
+<meta name="description" content="대구 버스와 지하철이 언제 오는지 묻고 알림을 받는 챗봇">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1c30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="도착 알림">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&text=0123456789%3A&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top" hidden>
+  <img src="logo.svg" alt="" width="40" height="40">
+  <h1>대구 도착 알림</h1>
+  <button id="push" type="button" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10zM10 20h4"/></svg>
+    <span>알림 켜기</span>
+  </button>
+  <button id="logout" type="button" class="quiet" hidden>로그아웃</button>
+</header>
+
+<main id="login" hidden>
+  <div class="brand">
+    <img src="logo.svg" alt="" width="64" height="64">
+    <h1>대구 도착 알림</h1>
+    <p>버스와 지하철 도착 7·5·3·1분 전에 알려드려요</p>
+  </div>
+  <form id="login-form" aria-label="로그인">
+    <label>이메일<input name="email" type="email" autocomplete="username" placeholder="이메일 주소를 입력하세요" required></label>
+    <label for="password">비밀번호</label>
+    <div class="password">
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
+      <button id="show-password" type="button" aria-label="비밀번호 보기" aria-pressed="false"></button>
+    </div>
+    <p id="login-error" role="alert"></p>
+    <button class="primary">로그인</button>
+  </form>
+  <section id="get-app" aria-label="앱 설치" hidden>
+    <button type="button" class="wide install" hidden>앱으로 설치하기</button>
+    <a href="daegu-arrival.apk" download hidden>안드로이드 설치 파일(APK) 받기</a>
+    <p hidden>아이폰은 Safari에서 <b>공유 → 홈 화면에 추가</b>를 누르면 앱으로 설치돼요.</p>
+  </section>
+  <p class="foot">초대된 사용자 계정으로만 이용할 수 있습니다.</p>
+</main>
+
+<div id="app" hidden>
+  <main id="home">
+    <section id="alerts" aria-label="예약된 알림"></section>
+    <p id="notice" role="status" hidden></p>
+    <h2>어떻게 갈까요?</h2>
+    <div id="choices">
+      <button type="button" data-kind="bus">
+        <span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M9 4h10a4 4 0 0 1 4 4v9a4 4 0 0 1-2 3.500v2a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V21h-8v1.500a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-2A4 4 0 0 1 5 17V8a4 4 0 0 1 4-4z"/><g class="cut"><rect x="8" y="7" width="12" height="6" rx="1.500"/><circle cx="9.500" cy="17" r="1.500"/><circle cx="18.500" cy="17" r="1.500"/></g></svg></span>
+        <small>실시간</small>
+        <strong>버스</strong><span>정류소에서 고르기</span>
+      </button>
+      <button type="button" data-kind="subway">
+        <span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M7 8a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v10a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m10 21-2.500 3.500M18 21l2.500 3.500"/><g class="cut"><rect x="9.500" y="7" width="9" height="6" rx="1.500"/><circle cx="10.500" cy="17" r="1.400"/><circle cx="17.500" cy="17" r="1.400"/></g></svg></span>
+        <small class="dots" role="img" aria-label="1, 2, 3호선"><i class="line1"></i><i class="line2"></i><i class="line3"></i></small>
+        <strong>지하철</strong><span>노선도에서 고르기</span>
+      </button>
+      <button type="button" data-kind="route">
+        <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.500"/><circle cx="18" cy="5" r="2.500"/><path d="M8.500 19H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.500"/></svg></span>
+        <strong>길찾기</strong><span>가는 길과 도착 시간을 한 번에</span>
+      </button>
+    </div>
+    <section id="recent" aria-label="최근에 고른 곳"></section>
+    <button type="button" id="history" class="wide">알림 기록 보기</button>
+    <button type="button" class="wide install" hidden>앱으로 설치하기</button>
+  </main>
+
+  <p id="blank">버스나 지하철을 고르면<br>여기에 나타나요</p>
+
+  <section id="chat" aria-label="챗봇" hidden>
+    <div class="chat-head">
+      <span class="robot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M2.500 12.500v2.500M21.500 12.500v2.500M9.500 12.500v.1M14.500 12.500v.1M9.500 15.800h5"/></svg></span>
+      <div><h2>도착 알림 챗봇</h2><small>버스 실시간 · 지하철 시간표 안내</small></div>
+      <button id="chat-clear" type="button">기록 지우기</button>
+      <button id="chat-close" type="button" class="round" aria-label="닫기"></button>
+    </div>
+    <div id="log" role="log" aria-live="polite"></div>
+    <div id="chat-boarding" role="status"></div>
+    <form id="ask">
+      <input id="question" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="버스 번호나 역 이름을 입력하세요" aria-label="질문">
+      <button class="primary">보내기</button>
+    </form>
+  </section>
+  <button id="chat-open" type="button" aria-expanded="false" aria-controls="chat">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v13H8l-4 4z"/></svg>
+    챗봇<span id="unread" role="status" aria-label="새 메시지" hidden></span>
+  </button>
+</div>
+<dialog id="clear-dialog" aria-labelledby="clear-title">
+  <form method="dialog">
+    <h2 id="clear-title">채팅 기록을 지울까요?</h2>
+    <p>지운 대화는 되돌릴 수 없어요. 예약된 알림과 최근에 고른 곳은 그대로 있어요.</p>
+    <div class="row"><button value="">취소</button><button class="danger" value="clear">지우기</button></div>
+  </form>
+</dialog>
+<p id="toast" role="status" hidden></p>
+<noscript>이 페이지를 쓰려면 JavaScript를 켜 주세요.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

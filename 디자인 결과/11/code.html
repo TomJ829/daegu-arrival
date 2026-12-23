@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대구 도착 알림 — 챗봇 (라이트)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'line1-brand': '#D93F5C',
+        'line2-brand': '#00A67C',
+        'line3-brand': '#F2A900',
+        'light-primary': '#0047AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D5FD6',
+        'light-on-primary-container': '#DDE4FF',
+        'light-secondary': '#006C4F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#77F6C7',
+        'light-on-secondary-container': '#007153',
+        'light-tertiary': '#6A4800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#895E00',
+        'light-on-tertiary-container': '#FFE1B6',
+        'light-error': '#B42243',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDADC',
+        'light-on-error-container': '#91002E',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424654',
+        'light-outline': '#737785',
+        'light-outline-variant': '#C3C6D6',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B1C5FF',
+        'light-line1': '#B42243',
+        'light-on-line1': '#FFFFFF',
+        'light-line1-container': '#FFDADC',
+        'light-on-line1-container': '#40000F',
+        'light-line2': '#006C4F',
+        'light-on-line2': '#FFFFFF',
+        'light-line2-container': '#7AF9C9',
+        'light-on-line2-container': '#002116',
+        'light-line3': '#7F5700',
+        'light-on-line3': '#FFFFFF',
+        'light-line3-container': '#FFDEAD',
+        'light-on-line3-container': '#281900',
+        'dark-primary': '#B1C5FF',
+        'dark-on-primary': '#002C72',
+        'dark-primary-container': '#1D5FD6',
+        'dark-on-primary-container': '#DDE4FF',
+        'dark-secondary': '#5BDCAE',
+        'dark-on-secondary': '#003828',
+        'dark-secondary-container': '#05A77D',
+        'dark-on-secondary-container': '#003324',
+        'dark-tertiary': '#FFBA3B',
+        'dark-on-tertiary': '#432C00',
+        'dark-tertiary-container': '#895E00',
+        'dark-on-tertiary-container': '#FFE1B6',
+        'dark-error': '#FFB2B9',
+        'dark-on-error': '#67001E',
+        'dark-error-container': '#91002E',
+        'dark-on-error-container': '#FFDADC',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#424654',
+        'dark-on-surface-variant': '#C3C6D6',
+        'dark-outline': '#8D909F',
+        'dark-outline-variant': '#424654',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#0957CE',
+        'dark-line1': '#FFB2B9',
+        'dark-on-line1': '#67001E',
+        'dark-line1-container': '#91002E',
+        'dark-on-line1-container': '#FFDADC',
+        'dark-line2': '#5BDCAE',
+        'dark-on-line2': '#003828',
+        'dark-line2-container': '#00513B',
+        'dark-on-line2-container': '#7AF9C9',
+        'dark-line3': '#FFBA3B',
+        'dark-on-line3': '#432C00',
+        'dark-line3-container': '#604100',
+        'dark-on-line3-container': '#FFDEAD',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'title': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'body': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'label': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface-dim dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-light-surface-dim dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Background Home Hint -->
+    <div class="px-page-margin py-gutter-sm flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">
+      <span data-design-text-token="label-md" class="font-label text-label-md">대구 도착 알림</span>
+      <span data-design-text-token="label-md" class="font-label text-label-md">알림 켜짐</span>
+    </div>
+
+    <!-- Modal Sheet Container -->
+    <div class="flex-1 flex flex-col rounded-t-xl bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+
+      <!-- Sheet Header -->
+      <header class="px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">smart_toy</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">도착 알림 챗봇</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary dark:text-dark-secondary">버스 실시간 · 지하철 시간표 안내</span>
+          </div>
+        </div>
+
+        <button id="btn-close-chat" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="닫기" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:opacity-90 transition-opacity duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Conversation Thread -->
+      <main id="chat-messages" class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg overflow-y-auto" aria-label="대화 내용">
+
+        <!-- User Message 1 -->
+        <div class="flex flex-col items-end gap-gutter-xs">
+          <div class="max-w-[82%] px-gutter-lg py-gutter-md rounded-lg rounded-br-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">반월당역 가려는데 지금 401번 언제 와?</p>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">오전 8:12</span>
+        </div>
+
+        <!-- Bot Message 1 (Real-time Bus Answer) -->
+        <div class="flex flex-col items-start gap-gutter-xs">
+          <div class="max-w-[88%] p-gutter-lg rounded-lg rounded-bl-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-md" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md">실시간 정보</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary dark:text-dark-primary tabular-nums">약 9분 뒤</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
+              대구역앞 정류소 기준 401번은 지금 평화시장(닭똥집골목)앞을 지나고 있어요.
+            </p>
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">notifications_active</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">7·5·3·1분 전 알림 받기</span>
+            </button>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">오전 8:12</span>
+        </div>
+
+        <!-- User Message 2 -->
+        <div class="flex flex-col items-end gap-gutter-xs">
+          <div class="max-w-[82%] px-gutter-lg py-gutter-md rounded-lg rounded-br-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">청라언덕역까지 가려면?</p>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">오전 8:13</span>
+        </div>
+
+        <!-- Bot Message 2 (Destination Question + Transfer Guidance) -->
+        <div class="flex flex-col items-start gap-gutter-xs">
+          <div class="max-w-[88%] p-gutter-lg rounded-lg rounded-bl-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+              청라언덕역까지, 어디서 타세요?
+            </p>
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">중앙로역 출발 시 환승 안내</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-tertiary dark:text-dark-tertiary">시간표 기준</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <span data-design-text-token="label-md" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-line1 text-light-on-line1 font-label text-label-md">1호선</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">반월당역 갈아타기</span>
+                <span class="material-symbols-outlined text-base text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+                <span data-design-text-token="label-md" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-line2 text-light-on-line2 font-label text-label-md">2호선</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">청라언덕역</span>
+              </div>
+            </div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">오전 8:13</span>
+        </div>
+
+      </main>
+
+      <!-- Composer Bar -->
+      <footer class="px-page-margin py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+        <form id="chat-form" class="flex items-center gap-gutter-sm">
+          <label for="chat-input" class="sr-only">메시지 입력</label>
+          <input id="chat-input" type="text" placeholder="버스 번호나 역 이름을 입력하세요" class="flex-1 min-w-0 min-h-11 px-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-light-primary font-body text-body-md">
+          <button id="btn-send-chat" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center min-h-11 px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">보내기</span>
+          </button>
+        </form>
+      </footer>
+
+    </div>
+  </div>
+
+
+</body></html>
