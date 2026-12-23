@@ -17,6 +17,12 @@ function client(handler: (url: URL) => unknown, key = "KEY") {
   return new BusClient(key, new MemoryRepo(), respond as typeof fetch);
 }
 
+test("운행이 끝난 노선은 오는 버스로 보지 않는다", () => {
+  const end = { routeNo: "401", arrState: "운행종료", moveDir: "1", bsNm: "운행종료", bsGap: -1, arrTime: 100001 }, run = { routeNo: "349", arrState: "8분", moveDir: "1", vhcNo2: "C", bsNm: "대구고교", arrTime: 443 };
+  const found = parseArrivals({ header: { resultCode: "0000" }, body: { items: [{ routeNo: "401", arrList: [end] }, { routeNo: "349", arrList: [run] }] } });
+  assert.deepEqual(found.map((a) => a.routeNo), ["349"]);
+});
+
 test("남은 시간은 arrTime으로 계산하고 빠른 순서로 준다", () => {
   assert.deepEqual(parseArrivals(ARRIVALS).map((a) => [a.minutes, a.vehicle]), [[8.5, "A"], [11.5, "B"], [null, ""]]);
   assert.deepEqual(parseArrivals(ok([])), []);

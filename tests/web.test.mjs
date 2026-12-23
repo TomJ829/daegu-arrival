@@ -33,6 +33,13 @@ test("어디에서 어디로 가는지 말하면 바로 길을 찾는다", () =>
   for (const text of ["내일 9시까지 대구역에서 수성못에 가려고 해", "대구역에서 버스로 가는 길", "대구역에서 반월당역으로 가는 지하철 길 알려줘"]) assert.equal(ask(text), null, text);
 });
 
+test("버스와 지하철을 함께 묻거나 가는 길을 물으면 내 위치에서 길을 찾는다", () => {
+  for (const [text, to] of [["대구가톨릭대학교로 가는 버스나 지하철을 보여줘", "대구가톨릭대학교"], ["동성로로 가는 지하철이나 버스 알려줘", "동성로"], ["대구역으로 가는 버스랑 지하철", "대구역"], ["수성못까지 가는 대중교통 알려줘", "수성못"], ["수성못 어떻게 가?", "수성못"], ["서문시장으로 가는 길 알려줘", "서문시장"], ["동성로 가고 싶어", "동성로"], ["이월드까지 길 찾아줘", "이월드"]]) assert.deepEqual(ask(text), { kind: "route", from: "현재 위치", to }, text);
+  for (const text of ["수성못으로 가는 버스 말고 지하철", "빠른 길 찾아줘", "빨리 가는 길 알려줘", "여기 어떻게 가?", "매일 수성못 가는 버스랑 지하철 알려줘", "내일 수성못 가고 싶어", "버스 어떻게 가?"]) assert.notEqual(ask(text)?.kind, "route", text);
+  assert.deepEqual(ask("수성못으로 가는 버스 보여줘"), { kind: "bus", to: "수성못" });
+  assert.deepEqual(ask("대구역으로 가고 싶어"), { kind: "subway", to: "대구" });
+});
+
 test("가는 곳을 말하면 그곳으로 가는 버스를 찾는다", () => {
   for (const [text, to] of [["대구역으로 가는 버스가 뭐가있을까?", "대구역"], ["동성로 가는 버스 알려줘", "동성로"], ["수성못까지 가는 버스", "수성못"], ["서문시장에 갈 수 있는 버스 뭐 있어?", "서문시장"], ["경북대병원 가는 버스 언제 와?", "경북대병원"]]) assert.deepEqual(ask(text), { kind: "bus", to }, text);
   for (const text of ["수성못에서 대구역 가는 버스", "어디 가는 버스야?", "대구역 가는 버스 매일 알려줘", "대구역 가는 버스 8시에 알려줘"]) assert.equal(ask(text), null, text);
@@ -41,10 +48,12 @@ test("가는 곳을 말하면 그곳으로 가는 버스를 찾는다", () => {
 test("한 번에 가는 버스만, 타는 곳이 내리는 곳보다 앞일 때 보여준다", () => {
   const data = JSON.parse(readFileSync(new URL("../web/routes.json", import.meta.url), "utf8")), end = { x: 128.5961, y: 35.8757 }, here = { x: 128.6285, y: 35.8793 }; // 대구역, 동대구역
   const all = busesTo(data, end), near = busesTo(data, end, here);
-  assert.ok(all.length > near.length && near.length > 0);
+  assert.ok(all.length === near.length && near.length > 0); // 먼 정류소에서 타는 버스도 빠지지 않는다.
+  assert.ok(near.every((b, i) => !i || near[i - 1].board.far <= b.board.far), "가까운 순서");
+  assert.ok(near.some((b) => b.board.far > 700) && near[0].board.far <= 700);
   for (const b of near) {
     const { stops } = findRoute(data, b.no, b.variant).directions.find((d) => d.dir === b.dir), at = (s) => stops.findIndex((x) => x.id === s.id);
-    assert.ok(at(b.board) >= 0 && at(b.board) < at(b.alight) && b.board.far <= 700 && b.alight.far <= 500, b.no);
+    assert.ok(at(b.board) >= 0 && at(b.board) < at(b.alight) && b.alight.far <= 500, b.no);
   }
   assert.equal(new Set(all.map((b) => b.no)).size, all.length);
   const both = busesTo(data, { x: 128.6177, y: 35.8306 }).find((b) => b.no === "401"); // 수성못은 어느 쪽에서 와도 갈 수 있어야 한다.
@@ -64,6 +73,8 @@ test("말한 이름과 다른 장소를 멋대로 고르지 않는다", () => {
   assert.equal(pick("서문시장", "서문시장약국", "서문시장"), "서문시장");
   assert.equal(pick("동성로", "스파크랜드", "토요코인 대구동성로점"), undefined);
   assert.equal(pick("동성로"), undefined);
+  assert.equal(pick("대구가톨릭대학교", "대구가톨릭대학교 유스티노캠퍼스", "대구가톨릭대학교 효성캠퍼스"), undefined); // 어느 캠퍼스인지 묻는다.
+  assert.equal(pick("대구가톨릭대학교 효성캠퍼스", "대구가톨릭대학교 효성캠퍼스", "대구가톨릭대학교 유스티노캠퍼스"), "대구가톨릭대학교 효성캠퍼스");
 });
 
 test("더 자세한 질문은 AI에게 맡긴다", () => {

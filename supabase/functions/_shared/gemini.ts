@@ -9,7 +9,7 @@ const ATTEMPTS = 3;
 const REQUEST_TIMEOUT = 12_000;
 const HEDGE_AFTER = 1_300; // 보통 1초면 답한다. 이보다 늦으면 한 번 더 묻는다.
 
-type Options = { key: string; model: string; fetcher?: typeof fetch; retryDelay?: number; context?: string };
+type Options = { key: string; model: string; fetcher?: typeof fetch; retryDelay?: number; context?: string; onStep?: (step: string, ms: number) => void };
 
 async function generate(contents: Content[], { key, model, fetcher = fetch, retryDelay = 300, context = "" }: Options): Promise<Content> {
   const now = Date.now(), date = kstDate(now), weekday = "일월화수목금토"[new Date(date).getUTCDay()];
@@ -57,7 +57,10 @@ export async function answer(question: string, past: Content[][], tools: Pick<To
   const several = /하고|이랑|랑\s|그리고|둘\s*다|[,]/.test(question); // 여러 가지를 부탁했을 수 있으면 AI가 빠진 것이 없는지 한 번 더 본다.
   const turn: Content[] = [{ role: "user", parts: [{ text: question }] }];
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+    let from = performance.now();
+    const step = (name: string) => { const now = performance.now(); options.onStep?.(name, now - from); from = now; };
     const content = await generate([...past.flat(), ...turn], options);
+    step("ai");
     turn.push(content); // 생각 서명이 들어 있으므로 받은 그대로 보관한다.
     const calls = content.parts.filter((p) => p.functionCall).map((p) => p.functionCall);
     if (!calls.length) {
@@ -69,6 +72,7 @@ export async function answer(question: string, past: Content[][], tools: Pick<To
     for (const call of calls) {
       parts.push({ functionResponse: { ...(call.id && { id: call.id }), name: call.name, response: await tools.call(call.name, call.args ?? {}) } });
     }
+    step(calls.map((c) => c.name).join("+"));
     turn.push({ role: "user", parts });
     const said = tools.finish(calls.length), text = several ? null : said; // 결과만으로 답이 되면 AI를 다시 부르지 않는다.
     if (text) return { text, turn: [...turn, { role: "model", parts: [{ text }] }] };

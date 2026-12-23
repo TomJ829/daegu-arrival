@@ -27,7 +27,7 @@ export function findRoute({ stops, routes }, routeNo, variant) {
 
 const metersBetween = (a, b) => Math.hypot((a.x - b.x) * 111_320 * Math.cos(a.y * Math.PI / 180), (a.y - b.y) * 110_950);
 
-/** 갈아타지 않고 end 근처까지 가는 버스. here를 알면 그 근처에서 탈 수 있는 것만, 적게 걷는 순서로 준다. goals: 방향마다 내릴 정류소 */
+/** 갈아타지 않고 end 근처까지 가는 버스. here를 알면 버스마다 가장 가까운 탈 곳을 찾아 그곳이 가까운 순서로 준다. goals: 방향마다 내릴 정류소 */
 export function busesTo({ stops, routes }, end, here = null, reach = 500) {
   const best = new Map(), goals = new Map(), spot = (i) => { const [id, name, , x, y] = stops[i]; return { id, name, x, y }; };
   const nearest = (list, point, limit) => list.reduce((found, i, order) => {
@@ -38,12 +38,11 @@ export function busesTo({ stops, routes }, end, here = null, reach = 500) {
     const alight = nearest(list, end, reach);
     if (!alight?.order) continue; // 서지 않거나, 거기서 출발하는 방향이다.
     goals.set(variant, { ...goals.get(variant), [dir]: { id: alight.id, name: alight.name } });
-    const board = here && nearest(list.slice(0, alight.order), here, 700);
-    if (here && !board) continue;
+    const board = here && nearest(list.slice(0, alight.order), here, Infinity);
     const walk = alight.far + (board?.far ?? 0), old = best.get(no);
     if (!old || walk < old.walk) best.set(no, { no, variant, dir, board, alight, walk, count: board ? alight.order - board.order : null });
   }
-  return [...best.values()].map((b) => ({ ...b, goals: goals.get(b.variant) })).sort((a, b) => here ? a.walk - b.walk || a.count - b.count : a.no.localeCompare(b.no, "ko", { numeric: true }));
+  return [...best.values()].map((b) => ({ ...b, goals: goals.get(b.variant) })).sort((a, b) => here ? a.board.far - b.board.far || a.count - b.count : a.no.localeCompare(b.no, "ko", { numeric: true }));
 }
 
 /** 번호를 치는 동안 보여줄 노선. 앞에서부터 맞는 것이 먼저 온다. */

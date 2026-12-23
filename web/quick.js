@@ -22,6 +22,17 @@ function askRoute(question) {
   return { kind: "route", from: /^(여기|현재\s*위치|지금\s*(있는\s*곳|위치))$/.test(from) ? "현재 위치" : from, to: name };
 }
 
+const BOTH = /^(.{2,20}?)(으로|로|까지|에)?\s*(?:가는|갈\s*수\s*있는)\s*(?:버스\S{0,3}\s*(?:지하철|열차)|(?:지하철|열차)\S{0,3}\s*버스|대중\s*교통)/;
+const WAY = /^(.{2,20}?)(으로|로|까지|에)?\s*(?:가는\s*(?:길|방법|법)|가고\s*싶|가려면|어떻게\s*가)|^(.{2,20}?)(으로|로|까지)\s*(?:가는\s*)?길\s*(?:을\s*)?(?:찾|알려)/;
+
+/** "수성못으로 가는 버스나 지하철 보여줘", "수성못 어떻게 가?". 출발지를 말하지 않았으니 내 위치에서 찾는다. */
+function askTrip(question, pattern) {
+  if (/에서|\d|시까지|오전|오후|아침|저녁|내일|모레|요일|매일|마다|말고|빼고|알림/.test(question)) return null;
+  const found = question.match(pattern), name = (found?.[1] ?? found?.[3])?.trim(), particle = found?.[2] ?? found?.[4];
+  if (!name || /^(어디|거기|여기|저기|우리\s*집|회사|학교|빨리|빠르게|제일.*|가장.*)$|버스|지하철|열차/.test(name)) return null;
+  return { kind: "route", from: "현재 위치", to: particle === "로" && !isParticle(name) ? `${name}로` : name };
+}
+
 /** "대구역으로 가는 버스가 뭐가 있을까?". 시각이나 출발지까지 말하면 AI에게 맡긴다. */
 function askBuses(question) {
   const found = question.match(/^(.{1,20}?)(으로|로|까지|에)?\s*(?:가는|갈\s*수\s*있는)\s*버스([^\d]{0,20})$/);
@@ -49,7 +60,9 @@ export function describe({ kind, route_no, station, to, from }) {
 export function samePlace(places, name) {
   const plain = (text) => text.replace(/\s/g, ""), wanted = plain(name);
   const matches = (text) => { let at = -1; return [...wanted].every((c) => (at = text.indexOf(c, at + 1)) >= 0); };
-  return places.find((p) => plain(p.name) === wanted) ?? (places[0] && matches(plain(places[0].name)) ? places[0] : null);
+  const same = places.find((p) => plain(p.name) === wanted);
+  if (!same && places.filter((p) => { const n = plain(p.name); return n.startsWith(wanted) && n.endsWith("캠퍼스"); }).length > 1) return null; // 캠퍼스가 여럿이면 고르게 한다.
+  return same ?? (places[0] && matches(plain(places[0].name)) ? places[0] : null);
 }
 
 export function quick(text, isStation) {
@@ -57,11 +70,13 @@ export function quick(text, isStation) {
   if (HISTORY.test(question)) return { kind: "history" };
   if (bus) return { kind: "bus", route_no: bus[1].replace(/\s/g, "") };
   if (BUS_ONLY.test(question)) return { kind: "bus" };
+  const both = askTrip(question, BOTH);
+  if (both) return both;
   const buses = askBuses(question);
   if (buses) return buses;
   const to = question.match(TO);
   if (to) return isStation(to[1]) ? { kind: "subway", to: to[1] } : null;
-  const route = askRoute(question);
+  const route = askRoute(question) ?? askTrip(question, WAY);
   if (route) return route;
   const subway = question.match(SUBWAY);
   if (!subway || (!subway[1] && !subway[2])) return null;

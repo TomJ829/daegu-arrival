@@ -6,6 +6,7 @@ import { type Repo, UserError } from "./types.ts";
 const BASE_URL = "https://apis.data.go.kr/6270000/dbmsapi02";
 const MAX_AGE = 7 * 24 * 3_600_000; // 노선은 자주 바뀌지 않고, 전체 목록(3MB)을 받는 데 몇 초가 걸린다.
 const NOT_DEPARTED = "기점출발예정";
+const ENDED = 100_000; // 운행이 끝난 노선은 arrTime이 100001로 온다.
 
 export type BusArrival = {
   routeNo: string; direction: string; state: string;
@@ -37,7 +38,7 @@ function items(payload: Json): Json {
 }
 
 export function parseArrivals(payload: Json): BusArrival[] {
-  const found = asList(items(payload)).flatMap((group) => asList(group?.arrList ?? group)).map((a): BusArrival => {
+  const found = asList(items(payload)).flatMap((group) => asList(group?.arrList ?? group)).filter((a) => !(Number(a?.arrTime) >= ENDED)).map((a): BusArrival => {
     const state = field(a, "arrState"), seconds = Number.parseInt(field(a, "arrTime"), 10);
     return {
       routeNo: field(a, "routeNo"), direction: String(a.moveDir ?? ""), state,

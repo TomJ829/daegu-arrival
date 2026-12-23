@@ -130,39 +130,57 @@ export function createPicker({ element, wide, parent, call, loadHistory, removeH
     },
   });
 
-  /** 그곳까지 갈아타지 않고 가는 버스. 내 위치를 알면 가까운 정류소와 도착 시간까지 보여준다. */
-  function busesToPlace(place) {
-    let here = null, asked = false;
+  const WALKABLE = 700; // m
+
+  /** 그곳까지 갈아타지 않고 가는 버스. 내 위치를 알면 타는 정류소가 가까운 순서로 모두 보여준다.
+   *  걸어갈 만한 정류소에 없으면 내 위치에서 갈아타는 길을 대신 보여준다. known: 길찾기에서 되돌아와 먼 정류소까지 볼 때의 위치 */
+  function busesToPlace(place, known = null) {
+    let here = known, asked = false;
     const screen = {
       title: `${place.name}까지 가는 버스`,
       draw: async () => {
         const data = await loadRoutes(), list = element("div", { className: "places" }), message = element("p", { className: "hint" });
         message.setAttribute("role", "status");
+        const distance = (m) => m < 995 ? `${Math.max(10, Math.round(m / 10) * 10)}m` : `${(m / 1000).toFixed(1)}km`;
         const card = (b, times) => {
           const coming = times?.[b.board?.id]?.filter((a) => a.minutes !== null && a.routeNo === b.no && (a.direction === b.dir || !a.direction)) ?? [];
           const tag = coming.length ? `${minutesText(coming[0].minutes)}${coming[0].minutes < 1 ? "" : ` · ${kstTime(Date.now() + coming[0].minutes * 60_000)}`}` : times?.[b.board?.id] ? "오는 버스 없음" : "";
-          return { minutes: coming[0]?.minutes ?? Infinity, node: element("button", { type: "button", className: "place bus-to", onclick: () => {
+          return { far: b.board?.far, minutes: coming[0]?.minutes ?? Infinity, node: element("button", { type: "button", className: "place bus-to", onclick: () => {
             const route = findRoute(data, b.no, b.variant), direction = route.directions.find((d) => d.dir === b.dir);
             go(b.board ? busStop(route, direction, direction.stops.find((s) => s.id === b.board.id)) : busRoute(b.no, b.variant, b.goals));
           } }, icon("bus"), element("strong", { textContent: `${b.no}번` }),
-            element("span", { className: "detail", textContent: `${b.board ? `${b.board.name}(${Math.round(b.board.far / 10) * 10}m)에서 타고 ` : ""}${b.board ? b.alight.name : [...new Set(Object.values(b.goals).map((g) => g.name))].join(", ")}에서 내리기${b.count ? ` · ${b.count}정거장` : ""}` }),
+            element("span", { className: "detail", textContent: `${b.board ? `${b.board.name}(${distance(b.board.far)})에서 타고 ` : ""}${b.board ? b.alight.name : [...new Set(Object.values(b.goals).map((g) => g.name))].join(", ")}에서 내리기${b.count ? ` · ${b.count}정거장` : ""}` }),
             ...(tag ? [element("span", { className: "coming", textContent: tag })] : [])) };
         };
         async function show() {
-          const all = busesTo(data, place, here), shown = here ? all.slice(0, 12) : all;
-          if (!all.length) return list.replaceChildren(element("p", { className: "nothing", textContent: here ? "걸어갈 만한 정류소에서 한 번에 가는 버스가 없어요. 갈아타는 길을 찾아보세요." : "한 번에 가는 버스를 찾지 못했어요. 갈아타는 길을 찾아보세요." }));
-          message.textContent = here ? "내 근처에서 한 번에 가는 버스예요." : `이 근처에 서는 버스 ${all.length}개예요. 누르면 탈 정류소를 고를 수 있어요.`;
-          list.replaceChildren(...shown.map((b) => card(b).node));
+          const all = busesTo(data, place, here);
+          if (here && !known && !all.some((b) => b.board.far <= WALKABLE)) {
+            const at = here;
+            return replace(routeScreens.fromHere(at, place, () => [
+              element("p", { className: "hint", textContent: "근처에서 한 번에 가는 버스가 없어서, 내 위치에서 갈아타는 길을 찾았어요. 위치는 길을 찾을 때만 카카오에 보내요." }),
+              ...(all.length ? [withIcon(button(`한 번에 가는 버스 ${all.length}개 보기 (먼 정류소)`, () => go(busesToPlace(place, at)), "wide"), "bus")] : [])]));
+          }
+          if (!all.length) return list.replaceChildren(element("p", { className: "nothing", textContent: "한 번에 가는 버스를 찾지 못했어요. 갈아타는 길을 찾아보세요." }));
+          message.textContent = here ? `한 번에 가는 버스 ${all.length}개예요. 타는 정류소가 가까운 순서예요.` : `이 근처에 서는 버스 ${all.length}개예요. 누르면 탈 정류소를 고를 수 있어요.`;
+          const fill = (times) => {
+            const cards = all.map((b) => card(b, times)); // 같은 정류소에서는 먼저 오는 버스부터
+            if (here) cards.sort((a, b) => a.far - b.far || (a.minutes === b.minutes ? 0 : a.minutes - b.minutes));
+            const far = here ? cards.findIndex((c) => c.far > WALKABLE) : -1, nodes = cards.map((c) => c.node);
+            if (far >= 0) nodes.splice(far, 0, element("h3", { textContent: far ? "걸어가기에는 먼 정류소" : "걸어갈 만한 정류소는 없고, 가까운 순서예요." }));
+            list.replaceChildren(...nodes);
+          };
+          fill();
           if (!here) return;
-          const ids = [...new Set(shown.map((b) => b.board.id))].slice(0, 3); // 하루 조회 한도가 있어 가까운 3곳만 묻는다.
+          const ids = [...new Set(all.filter((b) => b.board.far <= WALKABLE).map((b) => b.board.id))].slice(0, 3); // 하루 조회 한도가 있어 가까운 3곳만 묻는다.
+          if (!ids.length) return;
           const result = await call("stop_arrivals", { stop_ids: ids }).catch(() => null);
-          if (result && list.isConnected) list.replaceChildren(...shown.map((b) => card(b, result.stops)).sort((a, b) => a.minutes - b.minutes).map((c) => c.node)); // 먼저 오는 버스부터
+          if (result && list.isConnected) fill(result.stops);
         }
-        const near = withIcon(button("내 근처에서 타는 버스만 보기", async () => {
+        const near = withIcon(button("내 위치에서 가까운 순서로 보기", async () => {
           near.disabled = true;
           message.textContent = "위치를 확인하고 있어요…";
           try {
-            here = await locateMe(); // 이 기기에서만 쓰고 서버로 보내지 않는다.
+            here = await locateMe(); // 근처에 버스가 있으면 이 기기에서만 쓴다. 없으면 길을 찾으려고 카카오로 보낸다.
             near.hidden = true;
             await show();
           } catch (error) {

@@ -60,17 +60,18 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
   const whereAmI = async () => { const { x, y, accuracy } = await locate(); return { name: HERE, x, y, rough: accuracy > 500 }; };
   const home = (to, arriveBy) => placeSearch({ title: "어디로 가세요?", query: to, onPick: (place) => { remember(place); go(chooseStart(place, arriveBy)); } });
 
-  /** 챗봇에서 말한 곳으로 시작한다. 이름이 맞는 곳은 바로 정하고, 아니면 목록에서 고르게 한다. 정한 뒤에도 바꿀 수 있다. */
+  /** 챗봇에서 말한 곳으로 시작한다. 이름이 맞는 곳은 바로 정하고, 아니면 목록에서 고르게 한다. 출발지를 말하지 않았으면 내 위치에서 찾는다. 정한 뒤에도 바꿀 수 있다. */
   function start(from, to, arriveBy) {
-    if (!from || !to) return [home(to, arriveBy)];
-    const find = async (name) => name === HERE ? whereAmI() : samePlace((await call("places", { query: name })).places, name);
+    from ||= HERE;
+    if (!to) return [home(to, arriveBy)];
+    const find = async (name) => name === HERE ? whereAmI().catch(() => null) : samePlace((await call("places", { query: name })).places, name);
     return [home(to, arriveBy), {
       title: `${to}까지`,
       draw: async () => {
         const [a, b] = await Promise.all([find(from), find(to)]);
         const show = (start, end) => { remember(end); return results(start, end, arriveBy); };
         const pickStart = (end) => placeSearch({ title: "어디서 출발하세요?", query: from, onPick: (p) => go(show(p, end)) });
-        replace(a && b ? show(a, b) : b ? pickStart(b) : placeSearch({ title: "어디로 가세요?", query: to, onPick: (p) => go(a ? show(a, p) : pickStart(p)) }));
+        replace(a && b ? show(a, b) : b ? (from === HERE ? chooseStart(b, arriveBy) : pickStart(b)) : placeSearch({ title: "어디로 가세요?", query: to, onPick: (p) => go(a ? show(a, p) : from === HERE ? chooseStart(p, arriveBy) : pickStart(p)) }));
         return { nodes: [] };
       },
     }];
@@ -118,8 +119,8 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
     },
   });
 
-  /** 경로는 한 번만 받고, 도착 시간만 새로 묻는다. */
-  function results(from, to, arriveBy = null, found = null) {
+  /** 경로는 한 번만 받고, 도착 시간만 새로 묻는다. extra: 맨 위에 덧붙일 안내 */
+  function results(from, to, arriveBy = null, found = null, extra = () => []) {
     let arrivals = null, checked = 0;
     async function update() {
       const ids = firstStops(found.routes);
@@ -148,7 +149,7 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
           change("clock", arriveBy ? `${when(arriveBy, Date.now())}까지 도착` : "도착 시간 정하기", () => chooseTime(arriveBy, (at) => redo(from, to, at, found))));
         const rough = from.rough ? [element("p", { className: "hint", textContent: "현재 위치가 정확하지 않을 수 있어요. 경로가 이상하면 뒤로 가서 출발지를 직접 골라 주세요." })] : [];
         return {
-          nodes: [options, ...rough, list, ...(arriveBy ? [] : [again]), source],
+          nodes: [options, ...extra(), ...rough, list, ...(arriveBy ? [] : [again]), source],
           ready: async () => { if (!arriveBy && Date.now() - checked > 30_000) { await update(); if (list.isConnected) show(); } },
         };
       },
@@ -244,5 +245,8 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
     return nodes;
   }
 
-  return { start, chooseStart, placeSearch, remember };
+  /** 이미 알아낸 내 위치에서 찾는다. */
+  const fromHere = ({ x, y, accuracy }, to, extra) => results({ name: HERE, x, y, rough: accuracy > 500 }, to, null, null, extra);
+
+  return { start, chooseStart, placeSearch, remember, fromHere };
 }

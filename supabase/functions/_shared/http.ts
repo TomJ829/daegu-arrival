@@ -13,23 +13,25 @@ const CORS = {
 };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: CORS });
 
-export function serveUser(handle: (body: Record<string, unknown>, user: string, repo: Repo) => Promise<unknown>) {
+export function serveUser(handle: (body: Record<string, unknown>, user: string, repo: Repo, authMs: number) => Promise<unknown>) {
   const db = adminClient(), repo = supabaseRepo(db);
   let urlSaved = false;
   Deno.serve(async (request) => {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     try {
+      const started = performance.now();
       const token = request.headers.get("authorization")?.replace(/^Bearer /i, "") ?? "";
       // 서명을 여기서 바로 확인해 인증 서버에 다녀오는 시간을 줄인다.
       const user = token ? (await db.auth.getClaims(token).catch(() => null))?.data?.claims : null;
       if (!user || user.role !== "authenticated" || !user.sub) throw new UserError("다시 로그인해 주세요.", 401);
+      const authMs = performance.now() - started;
       const body = await request.json().catch(() => null);
       if (!body || typeof body !== "object") throw new UserError("요청 형식이 올바르지 않습니다.");
       if (!urlSaved) { // 예약 작업이 alerts 함수를 부를 주소. DB는 자기 프로젝트 주소를 모르므로 여기서 알려준다.
         urlSaved = true;
         EdgeRuntime.waitUntil(repo.setCache("project_url", Deno.env.get("SUPABASE_URL")).catch((error) => { urlSaved = false; console.error(error); }));
       }
-      return json(await handle(body, user.sub, repo));
+      return json(await handle(body, user.sub, repo, authMs));
     } catch (error) {
       if (error instanceof UserError) return json({ error: error.message }, error.status);
       console.error(error);
