@@ -4,7 +4,7 @@ import { directions as subwayDirections, kstDate, kstTime, nextArrivals, positio
 import { distance } from "./directions.js";
 import { icon } from "./icons.js";
 import { connect, createMap, linesOf } from "./map.js";
-import { createMapScreen } from "./route-map.js";
+import { createMaps } from "./route-map.js";
 import { createRouteScreens } from "./route-picker.js";
 import { byDay, rideOf, statusOf, timeText } from "./history.js";
 import { samePlace } from "./quick.js";
@@ -535,8 +535,8 @@ export function createPicker({ element, wide, parent, call, loadHistory, removeH
     },
   });
 
-  const mapScreen = createMapScreen({ element, button, withIcon, call });
-  const routeScreens = createRouteScreens({ mapScreen, element, button, withIcon, badge, minutesText, vehicleRow, go, replace, back: backTo, render, reserveButton, call, locate: locateMe, busStop, subwayTrains });
+  const { mapScreen, mapPreview } = createMaps({ element, button, withIcon, call });
+  const routeScreens = createRouteScreens({ mapScreen, mapPreview, element, button, withIcon, badge, minutesText, vehicleRow, go, replace, back: backTo, render, reserveButton, call, locate: locateMe, busStop, subwayTrains });
 
   const openPicker = ({ kind, route_no, stop_id, station, from, to, arrive_by, lines, ride }) => {
     dialog.dataset.kind = kind;

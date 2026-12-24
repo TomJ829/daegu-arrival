@@ -146,7 +146,10 @@ test("길 모양은 예약과 함께 저장하고, 이상하면 지도만 뺀다
   assert.deepEqual([row.map, row.data.trip.map], [[line], true]);
   await w.run(() => w.state.i === 1);
   assert.equal(w.state.trip.map, true);
-  for (const bad of [undefined, [], [{ ...line, rough: true }], [{ ...line, path: [[1, 2], [3, 4]] }], [{ ...line, name: 3 }], [{ ...line, path: Array(7000).fill([128.6, 35.8]) }]]) {
+  // 길을 모르는 구간이 있어도, 예전 화면이 호선을 글자로 보내도 지도는 남긴다.
+  assert.deepEqual((await start([{ ...line, rough: true }])).row.map, [{ ...line, rough: true }]);
+  assert.deepEqual((await start([{ ...line, kind: "subway", line: "1" }])).row.map, [{ ...line, kind: "subway", line: 1 }]);
+  for (const bad of [undefined, [], [{ ...line, line: 4 }], [{ ...line, path: [[1, 2], [3, 4]] }], [{ ...line, name: 3 }], [{ ...line, path: Array(7000).fill([128.6, 35.8]) }]]) {
     const { row } = await start(bad);
     assert.deepEqual([row.map, row.data.trip.map], [null, false]);
   }

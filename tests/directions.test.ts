@@ -8,6 +8,7 @@ import { MemoryRepo, T0 } from "./fakes.ts";
 import { firstStops, guide, mapLines, matchBus, matchSubway, plan, prepare } from "../web/directions.js";
 // @ts-ignore
 import { findRoute } from "../web/routes.js";
+import { parseMap } from "../supabase/functions/_shared/pick.ts";
 
 const data = JSON.parse(readFileSync(new URL("../web/routes.json", import.meta.url), "utf8"));
 const MIN = 60_000;
@@ -153,7 +154,7 @@ test("걷는 길까지 이어서 그린다", () => {
   const all = lines();
   assert.deepEqual(all.map((l: { kind: string; from: string; to: string }) => [l.kind, l.from, l.to]), [["walk", "집", "동대구역"], ["subway", "동대구역", "중앙로역"], ["walk", "중앙로역", "가게"]]);
   assert.deepEqual(all[0].path, [[spot(0).x, spot(0).y], [spot(400).x, spot(400).y]]);
-  assert.equal(all[1].line, "1");
+  assert.equal(all[1].line, 1);
   assert.deepEqual(all.map((l: { rough: boolean }) => l.rough), [true, false, true]); // 모르는 길은 실제 길처럼 그리지 않는다.
 });
 
@@ -169,4 +170,11 @@ test("내 위치에 맞춰 다음에 갈 곳을 알려준다", () => {
   assert.equal(say(2400, 290).text, "가게에 도착했어요");
   assert.match(say(-3000).text, /떨어져/);
   assert.equal(say(-3000).walkTo.name, "동대구역");
+});
+
+test("지하철이 있는 길도 서버가 지도를 받아 준다", () => {
+  const step = { type: "SUBWAY", minutes: 5, stops: ["반월당역", "대구역"], vehicles: ["1호선"], path: [[128.59, 35.86], [128.6, 35.87]], buses: [] };
+  const all = mapLines({ steps: [{ ...step, subway: matchSubway(step) }] }, { name: "집", x: 128.59, y: 35.86 }, { name: "가게", x: 128.6, y: 35.87 });
+  assert.equal(all[0].line, 1);
+  assert.deepEqual(parseMap(all), all);
 });

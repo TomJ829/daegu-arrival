@@ -119,17 +119,18 @@ export async function addRoutine({ repo, user, now }: Pick<Deps, "repo" | "user"
 const MAX_TRIPS = 10;
 
 /** 여정을 따라가는 알림을 시작하거나, 도착 시간을 정했으면 출발할 때까지 기다린다. */
-/** 지도에 그릴 길. 모양이 이상하거나 버스와 지하철의 길을 모르면 저장하지 않는다. 지도가 없어도 알림은 받을 수 있다. */
+/** 지도에 그릴 길. 모양이 이상하면 저장하지 않는다. 길을 몰라 곧게 이은 구간(rough)은 화면에서 점선으로 그린다. 지도가 없어도 알림은 받을 수 있다. */
 export function parseMap(raw: unknown): MapLine[] | null {
   const text = (v: unknown) => typeof v === "string" && v.length <= 60;
   const spot = (p: unknown) => Array.isArray(p) && p.length === 2 && p[0] > 124 && p[0] < 132 && p[1] > 33 && p[1] < 39;
   if (!Array.isArray(raw) || !raw.length || raw.length > 14) return null;
+  const lineOf = (l: { line?: unknown }) => l.line == null ? null : Number(l.line); // 예전 화면은 호선을 글자("1")로 보낸다.
   let points = 0;
   for (const l of raw) {
-    if (!["walk", "bus", "subway"].includes(l?.kind) || ![null, 1, 2, 3].includes(l.line) || ![l.name, l.label, l.from, l.to].every(text)) return null;
-    if (!Array.isArray(l.path) || l.path.length < 2 || (points += l.path.length) > 6000 || !l.path.every(spot) || (l.rough && l.kind !== "walk")) return null;
+    if (!["walk", "bus", "subway"].includes(l?.kind) || ![null, 1, 2, 3].includes(lineOf(l)) || ![l.name, l.label, l.from, l.to].every(text)) return null;
+    if (!Array.isArray(l.path) || l.path.length < 2 || (points += l.path.length) > 6000 || !l.path.every(spot)) return null;
   }
-  return raw.map(({ kind, line, name, label, from, to, rough, path }) => ({ kind, line, name, label, from, to, rough: Boolean(rough), path }));
+  return raw.map(({ kind, line, name, label, from, to, rough, path }) => ({ kind, line: lineOf({ line }), name, label, from, to, rough: Boolean(rough), path }));
 }
 
 async function tripStart({ repo, bus, user, now }: Deps, body: Body) {

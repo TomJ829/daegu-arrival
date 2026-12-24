@@ -31,6 +31,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 html, body { height: 100%; margin: 0; }
 body {
   display: flex; flex-direction: column; height: 100dvh; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
@@ -323,7 +324,8 @@ input::placeholder { color: var(--outline); font-size: 14px; }
 /* PC: 첫 화면, 고르는 화면, 챗봇을 나란히 */
 @media (min-width: 1080px) {
   #app { display: grid; grid-template-columns: 398px minmax(0, 1fr) 320px; gap: 24px; width: 100%; max-width: 1480px; margin: 0 auto; padding: 24px 20px; }
-  #home { width: 100%; max-width: none; padding: 0 0 100px; }
+  /* 스크롤 막대는 카드에 붙지 않게 칸 사이의 빈 곳에 둔다. */
+  #home { max-width: none; margin: 0 -18px 0 0; padding: 0 8px 100px 0; scrollbar-gutter: stable; }
   #blank { grid-column: 2; grid-row: 1; display: grid; place-content: center; border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); text-align: center; font-size: 16px; }
   #sheet { position: static; grid-column: 2; grid-row: 1; width: auto; max-width: none; height: 100%; min-height: 0; margin: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
   #app:has(#sheet[open]) #blank { display: none; }
@@ -349,6 +351,10 @@ input::placeholder { color: var(--outline); font-size: 14px; }
 .map-legs button { flex: none; }
 .map-legs { scrollbar-width: none; }
 .map-box:has(.kakao-map) .map-controls button { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-size: 14px; line-height: 20px; color: var(--text); }
+.map-preview { position: relative; isolation: isolate; display: grid; place-content: center; justify-items: center; gap: 12px; height: 240px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--low); text-align: center; }
+.map-preview .kakao-map { pointer-events: none; }
+.map-preview .map-open { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--border); background: var(--card); }
+.map-preview:has(.map-open) { cursor: pointer; }
 .kakao-map { position: absolute; inset: 0; color: #0b1c30; }
 .map-box:has(.kakao-map) .map-controls { z-index: 4; }
 .map-pin { position: relative; margin-bottom: 8px; padding: 4px 10px; border: 2px solid #fff; border-radius: 99px; background: var(--rail, #1d5fd6); color: #fff; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 4px #0006; }

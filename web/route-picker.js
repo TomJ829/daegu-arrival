@@ -17,7 +17,7 @@ const remember = ({ name, address, x, y }) => localStorage.setItem(RECENT, JSON.
 const atLeastOne = (minutes) => Math.max(1, Math.round(minutes));
 const duration = (minutes) => { const m = atLeastOne(minutes); return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`; };
 
-export function createRouteScreens({ mapScreen, element, button, withIcon, badge, minutesText, vehicleRow, go, replace, back, render, reserveButton, call, locate, busStop, subwayTrains }) {
+export function createRouteScreens({ mapScreen, mapPreview, element, button, withIcon, badge, minutesText, vehicleRow, go, replace, back, render, reserveButton, call, locate, busStop, subwayTrains }) {
   const detail = (text) => element("span", { className: "detail", textContent: text });
 
   /** 장소 이름으로 찾는 화면. query가 있으면 바로 찾는다. */
@@ -119,9 +119,15 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
     },
   });
 
+  /** 화면을 다시 그려도 지도는 그대로 두도록 화면마다 한 번만 만든다. */
+  function preview(route, from, to, text) {
+    const lines = hasMap && route ? mapLines(route, from, to) : [];
+    return lines.length ? mapPreview(lines, text, () => go(mapScreen(lines))) : null;
+  }
+
   /** 경로는 한 번만 받고, 도착 시간만 새로 묻는다. extra: 맨 위에 덧붙일 안내 */
   function results(from, to, arriveBy = null, found = null, extra = () => []) {
-    let arrivals = null, checked = 0;
+    let arrivals = null, checked = 0, map;
     async function update() {
       const ids = firstStops(found.routes);
       if (ids.length) arrivals = (await call("stop_arrivals", { stop_ids: ids }).catch(() => ({ stops: {} }))).stops;
@@ -136,6 +142,7 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
           const [data, answer] = await Promise.all([loadRoutes(), call("directions", { from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y } })]);
           found = { url: answer.url, routes: answer.routes.map((r) => prepare(data, r, from, to)) };
         }
+        map ??= preview(found.routes[0], from, to, found.routes.length > 1 ? "첫 번째 길 크게 보기" : "지도 크게 보기");
         const list = element("div", { className: "routes" });
         const show = () => list.replaceChildren(...found.routes.map((route) => routeCard(route, state)));
         show();
@@ -149,8 +156,8 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
           change("clock", arriveBy ? `${when(arriveBy, Date.now())}까지 도착` : "도착 시간 정하기", () => chooseTime(arriveBy, (at) => redo(from, to, at, found))));
         const rough = from.rough ? [element("p", { className: "hint", textContent: "현재 위치가 정확하지 않을 수 있어요. 경로가 이상하면 뒤로 가서 출발지를 직접 골라 주세요." })] : [];
         return {
-          nodes: [options, ...extra(), ...rough, list, ...(arriveBy ? [] : [again]), source],
-          ready: async () => { if (!arriveBy && Date.now() - checked > 30_000) { await update(); if (list.isConnected) show(); } },
+          nodes: [options, ...extra(), ...rough, ...(map ? [map.node] : []), list, ...(arriveBy ? [] : [again]), source],
+          ready: async () => { map?.start(); if (!arriveBy && Date.now() - checked > 30_000) { await update(); if (list.isConnected) show(); } },
         };
       },
     };
@@ -189,12 +196,11 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
       element("span", { className: "coming" }, icon("clock"), leave ? leave.text : state.arriveBy ? "출발 시간을 계산할 수 없는 길이에요" : headline(first, now, state.arrivals() === null)));
   }
 
-  const steps = (route, state) => ({
+  const steps = (route, state, map = preview(route, state.from, state.to, "지도 크게 보기")) => ({
     title: `${state.to.name}까지`,
     draw: async () => {
       const now = Date.now(), leave = departure(route, state), { legs, first, end } = plan(route.steps, leave ? null : state.arrivals(), leave?.at ?? now);
       const trip = toTrip(route, state.from, state.to, state.arriveBy), lines = mapLines(route, state.from, state.to);
-      const onMap = hasMap && lines.length ? [withIcon(button("지도에서 길 보기", () => go(mapScreen(lines)), "wide"), "pin")] : [];
       const follow = trip ? [element("div", { className: "follow" }, ...reserveButton("", "trip_start", { trip, map: lines }, leave && !leave.late ? `${when(leave.at, now)} 출발 알림 예약` : "이 길로 출발 · 알림 받기")),
         element("p", { className: "hint", textContent: "탈 때, 내릴 때, 갈아탈 때마다 알려드려요. 갈아탈 차는 앞차에서 내리는 시각에 맞춰 찾아요." })] : [];
       const busGuess = leave && trip?.legs.some((l) => l.kind === "bus") ? ` 버스는 ${BUS_WAIT}분 기다린다고 보고 계산했어요.` : "";
@@ -203,8 +209,8 @@ export function createRouteScreens({ mapScreen, element, button, withIcon, badge
       const again = withIcon(button("도착 시간 새로고침", async () => { again.disabled = true; await state.update(); render(); }, "wide"), "refresh");
       return {
         nodes: [element("p", { className: "about" }, icon("clock"), element("span", { textContent: leave ? `${leave.text}. ${leave.end ? `${kstTime(leave.end)}쯤 도착해요 (${kstTime(state.arriveBy)} 약속).` : ""}${busGuess}` : end ? `지금 출발하면 ${kstTime(end)}쯤 도착해요` : `보통 ${duration(route.minutes)} 걸려요` })),
-          ...follow, ...onMap, element("ol", { className: "legs" }, element("li", { className: "edge" }, element("strong", { textContent: state.from.name })), ...items, element("li", { className: "edge" }, element("strong", { textContent: state.to.name }))), ...(leave ? [] : [again])],
-        ready: async () => { if (!state.arriveBy && Date.now() - state.checked() > 30_000) { await state.update(); if (again.isConnected) render(); } },
+          ...follow, ...(map ? [map.node] : []), element("ol", { className: "legs" }, element("li", { className: "edge" }, element("strong", { textContent: state.from.name })), ...items, element("li", { className: "edge" }, element("strong", { textContent: state.to.name }))), ...(leave ? [] : [again])],
+        ready: async () => { map?.start(); if (!state.arriveBy && Date.now() - state.checked() > 30_000) { await state.update(); if (again.isConnected) render(); } },
       };
     },
   });

@@ -136,7 +136,7 @@ export function mapLines(route, from, to) {
     const boards = (r) => r.subway ? `${r.subway.station}역` : r.stops[0] ?? "타는 곳", leaves = (r) => r.subway ? `${r.subway.to}역` : r.stops.at(-1) ?? "내리는 곳";
     const name = s.subway ? `${s.subway.line}호선` : walk ? "걷기" : `${s.vehicles[0] ?? "버스"}번${s.vehicles.length > 1 ? " 등" : ""}`;
     return {
-      kind: walk ? "walk" : s.type === "SUBWAY" ? "subway" : "bus", line: s.subway?.line ?? null, name, path, rough: !(s.path?.length > 1),
+      kind: walk ? "walk" : s.type === "SUBWAY" ? "subway" : "bus", line: s.subway ? Number(s.subway.line) : null, name, path, rough: !(s.path?.length > 1),
       label: walk ? `${Math.max(1, Math.round(s.minutes))}분` : name,
       from: walk ? prev ? leaves(prev) : from.name : boards(s), to: walk ? next ? boards(next) : to.name : leaves(s),
     };
