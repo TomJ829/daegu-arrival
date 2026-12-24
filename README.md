@@ -9,9 +9,9 @@
 - **버스:** 대구버스정보시스템의 **실시간** 정보
 - **지하철 1~3호선:** 대구교통공사 **공식 시간표**. 실시간이 아니므로 지연은 반영되지 않습니다.
 
-| 첫 화면 | 챗봇 | 가는 곳으로 버스 찾기 | 지하철 노선도 | 알림 기록 |
-|---|---|---|---|---|
-| ![첫 화면](docs/images/home.png) | ![챗봇](docs/images/chat.png) | ![버스 찾기](docs/images/bus-to.png) | ![노선도](docs/images/subway.png) | ![알림 기록](docs/images/history.png) |
+| 첫 화면 | 챗봇 | 가는 곳으로 버스 찾기 | 지하철 노선도 | 도착 알림 | 알림 기록 |
+|---|---|---|---|---|---|
+| ![첫 화면](docs/images/home.png) | ![챗봇](docs/images/chat.png) | ![버스 찾기](docs/images/bus-to.png) | ![노선도](docs/images/subway.png) | ![도착 알림](docs/images/notification.jpg) | ![알림 기록](docs/images/history.png) |
 
 ## 왜 만들었나요
 
